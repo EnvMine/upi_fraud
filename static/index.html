@@ -1,0 +1,588 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>UPI Fraud Detection</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 650px;
+            padding: 35px;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 10px;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            color: #1e293b;
+            margin-bottom: 20px;
+            font-size: 19px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            border-color: #2563eb;
+        }
+
+        .hint {
+            display: block;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Result Section */
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 9px;
+        }
+
+        .fraud {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .genuine {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .error {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .result-heading {
+            font-size: 21px;
+            margin-bottom: 18px;
+        }
+
+        .explanation-title {
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        #reasonList {
+            padding-left: 22px;
+        }
+
+        #reasonList li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+            font-weight: normal;
+        }
+
+        .disclaimer {
+            font-size: 12px;
+            margin-top: 15px;
+            line-height: 1.5;
+            opacity: 0.8;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        @media (max-width: 500px) {
+
+            .container {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <div class="container">
+
+        <h1>UPI Fraud Detection</h1>
+
+        <p class="subtitle">
+            Enter transaction details to check for fraud
+        </p>
+
+
+        <h3 class="section-title">
+            Transaction Details
+        </h3>
+
+
+        <form id="fraudForm">
+
+
+            <!-- Transaction Amount -->
+
+            <div class="form-group">
+
+                <label for="amount">
+                    Transaction Amount (₹)
+                </label>
+
+                <input
+                    type="number"
+                    id="amount"
+                    min="0"
+                    step="1"
+                    placeholder="Enter transaction amount"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Transaction Hour -->
+
+            <div class="form-group">
+
+                <label for="hour">
+                    Transaction Hour
+                </label>
+
+                <input
+                    type="number"
+                    id="hour"
+                    min="0"
+                    max="23"
+                    step="1"
+                    placeholder="Enter hour (0-23)"
+                    required
+                >
+
+                <span class="hint">
+                    Example: 14 means 2 PM
+                </span>
+
+            </div>
+
+
+            <!-- New Payee -->
+
+            <div class="form-group">
+
+                <label for="new_payee">
+                    Is this a New Payee?
+                </label>
+
+                <select id="new_payee" required>
+
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- New Device -->
+
+            <div class="form-group">
+
+                <label for="new_device">
+                    Is this a New Device?
+                </label>
+
+                <select id="new_device" required>
+
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Collect Request -->
+
+            <div class="form-group">
+
+                <label for="collect_request">
+                    Is this a Collect Request?
+                </label>
+
+                <select id="collect_request" required>
+
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Payee Account Age -->
+
+            <div class="form-group">
+
+                <label for="payee_account_age_days">
+                    Payee Account Age (Days)
+                </label>
+
+                <input
+                    type="number"
+                    id="payee_account_age_days"
+                    min="0"
+                    step="1"
+                    placeholder="Enter account age in days"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Transactions Last Hour -->
+
+            <div class="form-group">
+
+                <label for="txns_last_hour">
+                    Transactions in Last Hour
+                </label>
+
+                <input
+                    type="number"
+                    id="txns_last_hour"
+                    min="0"
+                    step="1"
+                    placeholder="Enter number of transactions"
+                    required
+                >
+
+            </div>
+
+
+            <button type="submit" id="submitBtn">
+
+                Check Transaction
+
+            </button>
+
+
+        </form>
+
+
+        <!-- Prediction Result -->
+
+        <div id="result">
+
+            <h3 class="result-heading" id="resultHeading"></h3>
+
+            <h4 class="explanation-title">
+                Why did the model make this prediction?
+            </h4>
+
+            <ul id="reasonList"></ul>
+
+            <p class="disclaimer">
+                These conditions explain the Decision Tree's prediction.
+                They do not establish the actual cause of fraud.
+            </p>
+
+        </div>
+
+
+        <p class="footer">
+            UPI Fraud Detection | Machine Learning Project
+        </p>
+
+    </div>
+
+
+
+    <script>
+
+        const form = document.getElementById("fraudForm");
+
+        const resultBox = document.getElementById("result");
+
+        const resultHeading = document.getElementById("resultHeading");
+
+        const reasonList = document.getElementById("reasonList");
+
+        const submitBtn = document.getElementById("submitBtn");
+
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+
+            // Collect transaction features
+
+            const transaction = {
+
+                amount: Number(
+                    document.getElementById("amount").value
+                ),
+
+                hour: Number(
+                    document.getElementById("hour").value
+                ),
+
+                new_payee: Number(
+                    document.getElementById("new_payee").value
+                ),
+
+                new_device: Number(
+                    document.getElementById("new_device").value
+                ),
+
+                collect_request: Number(
+                    document.getElementById("collect_request").value
+                ),
+
+                payee_account_age_days: Number(
+                    document.getElementById("payee_account_age_days").value
+                ),
+
+                txns_last_hour: Number(
+                    document.getElementById("txns_last_hour").value
+                )
+
+            };
+
+
+            // Hide previous result
+
+            resultBox.style.display = "none";
+
+
+            // Loading state
+
+            submitBtn.disabled = true;
+
+            submitBtn.textContent = "Checking Transaction...";
+
+
+            try {
+
+                // Send transaction data to FastAPI
+
+                const response = await fetch("/predict", {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type": "application/json"
+
+                    },
+
+                    body: JSON.stringify(transaction)
+
+                });
+
+
+                const data = await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.detail || "Prediction failed"
+                    );
+
+                }
+
+
+                // Display prediction
+
+                resultBox.style.display = "block";
+
+                resultBox.className = "";
+
+
+                if (data.prediction === 1) {
+
+                    resultBox.classList.add("fraud");
+
+                    resultHeading.textContent =
+                        "⚠ Fraud Transaction Detected";
+
+                }
+
+                else {
+
+                    resultBox.classList.add("genuine");
+
+                    resultHeading.textContent =
+                        "✓ Genuine Transaction";
+
+                }
+
+
+                // Clear previous explanations
+
+                reasonList.replaceChildren();
+
+
+                // Display Decision Tree explanation
+
+                if (data.reasons && data.reasons.length > 0) {
+
+                    data.reasons.forEach(function(reason) {
+
+                        const li = document.createElement("li");
+
+                        li.textContent = reason;
+
+                        reasonList.appendChild(li);
+
+                    });
+
+                }
+
+                else {
+
+                    const li = document.createElement("li");
+
+                    li.textContent =
+                        "No decision conditions were returned.";
+
+                    reasonList.appendChild(li);
+
+                }
+
+
+                // Scroll to prediction result
+
+                resultBox.scrollIntoView({
+
+                    behavior: "smooth",
+
+                    block: "nearest"
+
+                });
+
+
+            }
+
+
+            catch(error) {
+
+                resultBox.style.display = "block";
+
+                resultBox.className = "error";
+
+                resultHeading.textContent = "Something went wrong";
+
+                reasonList.replaceChildren();
+
+                const li = document.createElement("li");
+
+                li.textContent = error.message;
+
+                reasonList.appendChild(li);
+
+            }
+
+
+            finally {
+
+                submitBtn.disabled = false;
+
+                submitBtn.textContent = "Check Transaction";
+
+            }
+
+        });
+
+    </script>
+
+
+</body>
+
+</html>
